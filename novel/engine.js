@@ -1452,9 +1452,23 @@
     });
   }
 
+  /* 把存档坐标夹到当前剧本的合法范围内（文本重排后行数会变，旧档可能越界） */
+  function clampPos(s) {
+    const ch = chapterOf(s && s.cid);
+    if (!ch || !ch.scenes.length) return null;
+    let si = Math.max(0, Math.min(ch.scenes.length - 1, (s.si | 0)));
+    const sc = ch.scenes[si];
+    const len = (sc.lines || []).length;
+    let li = Math.max(0, Math.min(Math.max(0, len - 1), (s.li | 0)));
+    return { cid: s.cid, si: si, li: li, fixed: (si !== (s.si | 0) || li !== (s.li | 0)) };
+  }
+
   function loadGame() {
     const s = readSave();
     if (!s || !chapterOf(s.cid)) { toast("没有存档"); return; }
+    const pos = clampPos(s);
+    if (!pos) { toast("没有存档"); return; }
+    if (pos.fixed) s.si = pos.si, s.li = pos.li;
     speedIdx = typeof s.speed === "number" ? s.speed : 1;
     const bSpeed = $("btnSpeed");
     if (bSpeed) bSpeed.textContent = SPEED_LABELS[speedIdx];
