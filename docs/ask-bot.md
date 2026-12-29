@@ -77,3 +77,9 @@ supabase functions serve ask --no-verify-jwt --env-file ./supabase/.env.local
 
 1. 简单：把新内容按 260 字切块追加进 `corpus.json`，重新部署
 2. 完整：在 `index.ts` 里查 Supabase 的 `story_entries` / `guestbook_messages`，和本地语料一起参与检索
+
+## 不想装 CLI？用控制台粘贴版
+
+`supabase/functions/ask/index.single.ts` 是把语料内联好的单文件版本，
+可以直接复制到 Supabase 控制台 → Edge Functions → 新建 → 编辑区，保存即可。
+（记得在 Secrets 里加 `DEEPSEEK_API_KEY`，并在函数设置里关掉 `Verify JWT`）
